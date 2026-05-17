@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SK STOP BOT — Dashboard v5.1</title>
+<style>
+/* ═══════════════════════════════════════════════════
+   DESIGN SYSTEM — dark institutional theme
+   ═══════════════════════════════════════════════════ */
+:root{
+  --bg0:#0d0f14; --bg1:#13161e; --bg2:#1a1e28; --bg3:#22283a;
+  --bd:#2a3047;
+  --fg0:#e8eaf0; --fg1:#a8adc0; --fg2:#606580;
+  --green:#00d4a0; --red:#ff4d6a; --yellow:#f5c518;
+  --blue:#4da6ff;  --purple:#9f7aff; --orange:#ff8c42;
+  --accent:#4da6ff;
+  --font-mono:'Consolas','Fira Mono','Courier New',monospace;
+  --font-ui:'Segoe UI','Inter',system-ui,sans-serif;
+  --radius:6px; --radius-lg:10px;
+  --shadow:0 4px 20px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg0);color:var(--fg0);
+  font-family:var(--font-ui);font-size:13px;line-height:1.5}
+
+/* ── Scrollbars ────────────────────────────────────── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg1)}
+::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--bd)}
+
+/* ── Layout ────────────────────────────────────────── */
+#app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+/* ── Top Bar ───────────────────────────────────────── */
+#topbar{
+  display:flex;align-items:center;gap:12px;
+  padding:8px 16px;background:var(--bg1);
+  border-bottom:1px solid var(--bd);flex-shrink:0;
+}
+#topbar .logo{font-size:15px;font-weight:700;letter-spacing:.5px}
+#topbar .logo span{color:var(--accent)}
+.conn-dot{width:9px;height:9px;border-radius:50%;background:var(--red);
+  transition:background .4s;flex-shrink:0}
+.conn-dot.live{background:var(--green)}
+#conn-label{font-size:11px;color:var(--fg1)}
+.spacer{flex:1}
+.ticker-strip{display:flex;gap:20px;font-size:11px}
+.ticker-item .label{color:var(--fg2)}
+.ticker-item .val{font-family:var(--font-mono);color:var(--fg0)}
+.ticker-item .val.pos{color:var(--green)}
+.ticker-item .val.neg{color:var(--red)}
+#ts{font-size:11px;color:var(--fg2);font-family:var(--font-mono)}
+
+/* ── Tab Bar ───────────────────────────────────────── */
+#tabs{
+  display:flex;gap:2px;padding:6px 12px 0;
+  background:var(--bg1);border-bottom:1px solid var(--bd);flex-shrink:0;
+}
+.tab{
+  padding:6px 14px;border-radius:var(--radius) var(--radius) 0 0;
+  cursor:pointer;font-size:12px;color:var(--fg1);
+  border:1px solid transparent;border-bottom:none;
+  transition:all .2s;user-select:none;
+}
+.tab:hover{color:var(--fg0);background:var(--bg2)}
+.tab.active{color:var(--fg0);background:var(--bg2);
+  border-color:var(--bd);border-bottom-color:var(--bg2)}
+
+/* ── Content area ──────────────────────────────────── */
+#content{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.panel{display:none;flex:1;overflow:auto;padding:14px;gap:12px;flex-wrap:wrap;align-content:flex-start}
+.panel.active{display:flex}
+
+/* ── Cards ─────────────────────────────────────────── */
+.card{
+  background:var(--bg1);border:1px solid var(--bd);
+  border-radius:var(--radius-lg);padding:12px 14px;
+  min-width:200px;flex-shrink:0;
+}
+.card.wide{flex:1;min-width:340px}
+.card.full{width:100%;flex:unset}
+.card-title{
+  font-size:11px;font-weight:600;letter-spacing:.8px;
+  text-transform:uppercase;color:var(--fg2);margin-bottom:10px;
+}
+.card-title .icon{margin-right:5px}
+
+/* ── KPI grid ──────────────────────────────────────── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.kpi{background:var(--bg2);border-radius:var(--radius);padding:8px 10px}
+.kpi .k-label{font-size:10px;color:var(--fg2);margin-bottom:2px}
+.kpi .k-val{font-family:var(--font-mono);font-size:14px;font-weight:600}
+.kpi .k-val.pos{color:var(--green)}
+.kpi .k-val.neg{color:var(--red)}
+.kpi .k-val.neu{color:var(--blue)}
+.kpi .k-val.warn{color:var(--yellow)}
+
+/* ── Tables ────────────────────────────────────────── */
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{
+  text-align:left;padding:6px 8px;
+  color:var(--fg2);font-size:10px;letter-spacing:.6px;text-transform:uppercase;
+  border-bottom:1px solid var(--bd);white-space:nowrap;
+}
+td{padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.04);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.03)}
+.tval{font-family:var(--font-mono)}
+.tpos{color:var(--green);font-family:var(--font-mono)}
+.tneg{color:var(--red);font-family:var(--font-mono)}
+.tblu{color:var(--blue);font-family:var(--font-mono)}
+
+/* ── Badges ────────────────────────────────────────── */
+.badge{
+  display:inline-block;padding:2px 7px;border-radius:20px;
+  font-size:10px;font-weight:600;letter-spacing:.4px;
+}
+.badge.green{background:rgba(0,212,160,.18);color:var(--green)}
+.badge.red  {background:rgba(255,77,106,.18);color:var(--red)}
+.badge.blue {background:rgba(77,166,255,.18);color:var(--blue)}
+.badge.yell {background:rgba(245,197,24,.18);color:var(--yellow)}
+.badge.grey {background:rgba(255,255,255,.08);color:var(--fg1)}
+.badge.purp {background:rgba(159,122,255,.18);color:var(--purple)}
+
+/* ── Progress bar ──────────────────────────────────── */
+.pbar-wrap{background:var(--bg2);border-radius:3px;height:6px;overflow:hidden;margin-top:4px}
+.pbar{height:100%;border-radius:3px;transition:width .4s}
+.pbar.green{background:var(--green)}
+.pbar.blue {background:var(--blue)}
+.pbar.red  {background:var(--red)}
+.pbar.yell {background:var(--yellow)}
+
+/* ── SMC structure rows ─────────────────────────────── */
+.smc-row{
+  display:flex;align-items:center;gap:8px;padding:5px 8px;
+  border-radius:var(--radius);margin-bottom:4px;
+  background:var(--bg2);
+}
+.smc-row .sr-dir{font-size:10px;font-weight:700;width:36px;text-align:center;
+  border-radius:3px;padding:1px 4px}
+.smc-row .sr-dir.bull{background:rgba(0,212,160,.2);color:var(--green)}
+.smc-row .sr-dir.bear{background:rgba(255,77,106,.2);color:var(--red)}
+.smc-row .sr-zone{font-family:var(--font-mono);font-size:11px;flex:1}
+.smc-row .sr-meta{font-size:10px;color:var(--fg2)}
+.smc-row .sr-tag{font-size:10px;color:var(--purple)}
+
+/* ── Log terminal ───────────────────────────────────── */
+#log-term{
+  flex:1;min-height:300px;background:var(--bg0);border:1px solid var(--bd);
+  border-radius:var(--radius);overflow-y:auto;padding:8px;
+  font-family:var(--font-mono);font-size:11px;line-height:1.6;
+}
+.log-entry{padding:1px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.log-entry .log-ts{color:var(--fg2);margin-right:6px}
+.log-entry .log-lvl{font-weight:700;margin-right:6px;min-width:44px;display:inline-block}
+.log-entry.INFO .log-lvl{color:var(--blue)}
+.log-entry.WARNING .log-lvl{color:var(--yellow)}
+.log-entry.CRITICAL,.log-entry.ERROR{color:var(--red)}
+.log-entry.CRITICAL .log-lvl,.log-entry.ERROR .log-lvl{color:var(--red)}
+.log-entry.DEBUG .log-lvl{color:var(--fg2)}
+
+/* ── Controls ───────────────────────────────────────── */
+.ctrl-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.btn{
+  padding:7px 16px;border-radius:var(--radius);border:none;
+  cursor:pointer;font-size:12px;font-weight:600;
+  transition:opacity .2s,transform .1s;user-select:none;
+}
+.btn:hover{opacity:.85}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:#000}
+.btn.danger {background:var(--red);  color:#fff}
+.btn.warn   {background:var(--yellow);color:#000}
+.btn.neutral{background:var(--bg3); color:var(--fg0);border:1px solid var(--bd)}
+.btn.success{background:var(--green);color:#000}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+.ctrl-form{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.ctrl-form label{font-size:11px;color:var(--fg2)}
+.ctrl-form input,.ctrl-form select{
+  background:var(--bg2);border:1px solid var(--bd);border-radius:var(--radius);
+  color:var(--fg0);padding:5px 9px;font-size:12px;font-family:var(--font-ui);
+  width:100%;
+}
+.ctrl-form input:focus,.ctrl-form select:focus{
+  outline:none;border-color:var(--accent);
+}
+.ctrl-result{
+  margin-top:6px;font-size:11px;padding:4px 8px;
+  border-radius:var(--radius);display:none;
+}
+.ctrl-result.ok {background:rgba(0,212,160,.15);color:var(--green)}
+.ctrl-result.err{background:rgba(255,77,106,.15);color:var(--red)}
+
+/* ── Confidence meter ──────────────────────────────── */
+.conf-meter{margin:8px 0}
+.conf-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--fg2)}
+.conf-track{height:10px;background:var(--bg2);border-radius:5px;overflow:hidden;position:relative;margin:3px 0}
+.conf-fill{height:100%;border-radius:5px;transition:width .5s}
+.conf-threshold{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.35)}
+
+/* ── Sparkline placeholder ─────────────────────────── */
+.sparkline{
+  width:100%;height:40px;display:flex;align-items:flex-end;gap:1px;
+}
+.spark-bar{flex:1;border-radius:2px 2px 0 0;transition:height .3s}
+.spark-bar.pos{background:var(--green)}
+.spark-bar.neg{background:var(--red)}
+
+/* ── Status indicators ─────────────────────────────── */
+.status-row{display:flex;justify-content:space-between;align-items:center;
+  padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.status-row:last-child{border-bottom:none}
+.status-row .s-label{color:var(--fg1);font-size:12px}
+.status-row .s-val{font-family:var(--font-mono);font-size:12px}
+
+/* ── Section divider ───────────────────────────────── */
+.divider{width:100%;height:1px;background:var(--bd);margin:8px 0}
+
+/* ── Notification toast ─────────────────────────────── */
+#toast{
+  position:fixed;bottom:20px;right:20px;
+  background:var(--bg3);border:1px solid var(--bd);
+  border-radius:var(--radius-lg);padding:10px 16px;
+  font-size:12px;box-shadow:var(--shadow);
+  opacity:0;transition:opacity .3s;pointer-events:none;z-index:999;
+  max-width:320px;
+}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══════════════ TOP BAR ═══════════════ -->
+  <div id="topbar">
+    <span class="logo">📐 SK STOP BOT <span>v5.1</span></span>
+    <div class="conn-dot" id="conn-dot"></div>
+    <span id="conn-label">Disconnected</span>
+    <div class="spacer"></div>
+    <div class="ticker-strip">
+      <div class="ticker-item"><span class="label">BID </span><span class="val tval" id="hdr-bid">—</span></div>
+      <div class="ticker-item"><span class="label">ASK </span><span class="val tval" id="hdr-ask">—</span></div>
+      <div class="ticker-item"><span class="label">SPREAD </span><span class="val tval" id="hdr-spread">—</span></div>
+      <div class="ticker-item"><span class="label">EQUITY </span><span class="val tval" id="hdr-equity">—</span></div>
+      <div class="ticker-item"><span class="label">P&amp;L </span><span class="val tval" id="hdr-pnl">—</span></div>
+      <div class="ticker-item"><span class="label">POS </span><span class="val tval" id="hdr-pos">0</span></div>
+    </div>
+    <div class="spacer"></div>
+    <span id="ts">—</span>
+  </div>
+
+  <!-- ═══════════════ TAB BAR ═══════════════ -->
+  <div id="tabs">
+    <div class="tab active" data-tab="status">📊 Status</div>
+    <div class="tab" data-tab="positions">📋 Positions</div>
+    <div class="tab" data-tab="grid">🔲 Grid</div>
+    <div class="tab" data-tab="smc">📐 SMC</div>
+    <div class="tab" data-tab="aiml">🤖 AI/ML</div>
+    <div class="tab" data-tab="levels">📍 S/R Levels</div>
+    <div class="tab" data-tab="log">📜 Log</div>
+    <div class="tab" data-tab="controls">🎛️ Controls</div>
+  </div>
+
+  <!-- ═══════════════ CONTENT ═══════════════ -->
+  <div id="content">
+
+    <!-- ─── STATUS ─── -->
+    <div class="panel active" id="panel-status">
+
+      <!-- Account KPIs -->
+      <div class="card wide">
+        <div class="card-title"><span class="icon">💰</span>Account</div>
+        <div class="kpi-grid" id="kpi-account">
+          <div class="kpi"><div class="k-label">Balance</div><div class="k-val neu" id="k-balance">—</div></div>
+          <div class="kpi"><div class="k-label">Equity</div><div class="k-val neu" id="k-equity">—</div></div>
+          <div class="kpi"><div class="k-label">Free Margin</div><div class="k-val" id="k-margin">—</div></div>
+          <div class="kpi"><div class="k-label">Daily P&amp;L</div><div class="k-val" id="k-dpnl">—</div></div>
+          <div class="kpi"><div class="k-label">Drawdown</div><div class="k-val warn" id="k-dd">—</div></div>
+          <div class="kpi"><div class="k-label">Open Pos</div><div class="k-val" id="k-poscount">0</div></div>
+          <div class="kpi"><div class="k-label">Floating P&amp;L</div><div class="k-val" id="k-floating">—</div></div>
+          <div class="kpi"><div class="k-label">Regime</div><div class="k-val neu" id="k-regime">—</div></div>
+        </div>
+      </div>
+
+      <!-- EA State machine -->
+      <div class="card">
+        <div class="card-title"><span class="icon">⚙️</span>EA State</div>
+        <div class="status-row"><span class="s-label">State</span><span class="s-val" id="st-state">—</span></div>
+        <div class="status-row"><span class="s-label">Magic</span><span class="s-val" id="st-magic">—</span></div>
+        <div class="status-row"><span class="s-label">Symbol</span><span class="s-val" id="st-symbol">—</span></div>
+        <div class="status-row"><span class="s-label">Timeframe</span><span class="s-val" id="st-tf">—</span></div>
+        <div class="status-row"><span class="s-label">News Block</span><span class="s-val" id="st-news">—</span></div>
+        <div class="status-row"><span class="s-label">Spread Block</span><span class="s-val" id="st-spread">—</span></div>
+        <div class="status-row"><span class="s-label">Daily Limit</span><span class="s-val" id="st-daily">—</span></div>
+        <div class="status-row"><span class="s-label">Loss Streak Pause</span><span class="s-val" id="st-lspause">—</span></div>
+        <div class="status-row"><span class="s-label">Emergency</span><span class="s-val" id="st-emerg">—</span></div>
+      </div>
+
+      <!-- Safety systems -->
+      <div class="card">
+        <div class="card-title"><span class="icon">🛡️</span>Safety Systems</div>
+        <div class="status-row"><span class="s-label">Net-Loss Guard</span><span class="s-val" id="sf-nl">—</span></div>
+        <div class="status-row"><span class="s-label">Force Close</span><span class="s-val" id="sf-fc">—</span></div>
+        <div class="status-row"><span class="s-label">Circuit Breaker</span><span class="s-val" id="sf-cb">—</span></div>
+        <div class="status-row"><span class="s-label">Semi-Auto</span><span class="s-val" id="sf-sa">—</span></div>
+        <div class="status-row"><span class="s-label">CB Trips Today</span><span class="s-val" id="sf-cbtrips">0</span></div>
+      </div>
+
+      <!-- Tick / Price -->
+      <div class="card">
+        <div class="card-title"><span class="icon">📈</span>Live Price</div>
+        <div class="status-row"><span class="s-label">Bid</span><span class="s-val tblu" id="lp-bid">—</span></div>
+        <div class="status-row"><span class="s-label">Ask</span><span class="s-val tblu" id="lp-ask">—</span></div>
+        <div class="status-row"><span class="s-label">Spread (pip)</span><span class="s-val" id="lp-spr">—</span></div>
+        <div class="status-row"><span class="s-label">ATR (pip)</span><span class="s-val" id="lp-atr">—</span></div>
+        <div class="status-row"><span class="s-label">PipSize</span><span class="s-val" id="lp-pip">—</span></div>
+        <div class="status-row"><span class="s-label">TickValue</span><span class="s-val" id="lp-tv">—</span></div>
+      </div>
+
+      <!-- Daily stats -->
+      <div class="card">
+        <div class="card-title"><span class="icon">📅</span>Today</div>
+        <div class="status-row"><span class="s-label">Trades</span><span class="s-val" id="dy-trades">0</span></div>
+        <div class="status-row"><span class="s-label">TP Hits</span><span class="s-val tpos" id="dy-tp">0</span></div>
+        <div class="status-row"><span class="s-label">SL Hits</span><span class="s-val tneg" id="dy-sl">0</span></div>
+        <div class="status-row"><span class="s-label">Win Rate</span><span class="s-val" id="dy-wr">—</span></div>
+        <div class="status-row"><span class="s-label">Gross P&amp;L</span><span class="s-val" id="dy-pnl">—</span></div>
+        <div class="status-row"><span class="s-label">Commission</span><span class="s-val tneg" id="dy-comm">—</span></div>
+        <div class="status-row"><span class="s-label">Consec Wins</span><span class="s-val tpos" id="dy-cw">0</span></div>
+        <div class="status-row"><span class="s-label">Consec Losses</span><span class="s-val tneg" id="dy-cl">0</span></div>
+      </div>
+
+    </div><!-- /panel-status -->
+
+    <!-- ─── POSITIONS ─── -->
+    <div class="panel" id="panel-positions">
+      <div class="card full">
+        <div class="card-title"><span class="icon">📋</span>Open Positions (<span id="pos-count">0</span>)</div>
+        <table>
+          <thead><tr>
+            <th>#</th><th>Ticket</th><th>Dir</th><th>Lots</th><th>Entry</th>
+            <th>Bid/Ask</th><th>P&amp;L</th><th>SL</th><th>TP</th>
+            <th>Grid Lvl</th><th>Opened</th>
+          </tr></thead>
+          <tbody id="pos-tbody"><tr><td colspan="11" style="text-align:center;color:var(--fg2);padding:20px">No open positions</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─── GRID ─── -->
+    <div class="panel" id="panel-grid">
+
+      <div class="card wide">
+        <div class="card-title"><span class="icon">🔼</span>BUY Grid</div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="k-label">Active Count</div><div class="k-val" id="gb-count">0</div></div>
+          <div class="kpi"><div class="k-label">Entry Price L1</div><div class="k-val tval" id="gb-ep1">—</div></div>
+          <div class="kpi"><div class="k-label">Avg Entry</div><div class="k-val tval" id="gb-avg">—</div></div>
+          <div class="kpi"><div class="k-label">Total Lots</div><div class="k-val tval" id="gb-lots">—</div></div>
+          <div class="kpi"><div class="k-label">Floating P&amp;L</div><div class="k-val" id="gb-pnl">—</div></div>
+          <div class="kpi"><div class="k-label">Hedge Active</div><div class="k-val" id="gb-hedge">—</div></div>
+        </div>
+      </div>
+
+      <div class="card wide">
+        <div class="card-title"><span class="icon">🔽</span>SELL Grid</div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="k-label">Active Count</div><div class="k-val" id="gs-count">0</div></div>
+          <div class="kpi"><div class="k-label">Entry Price L1</div><div class="k-val tval" id="gs-ep1">—</div></div>
+          <div class="kpi"><div class="k-label">Avg Entry</div><div class="k-val tval" id="gs-avg">—</div></div>
+          <div class="kpi"><div class="k-label">Total Lots</div><div class="k-val tval" id="gs-lots">—</div></div>
+          <div class="kpi"><div class="k-label">Floating P&amp;L</div><div class="k-val" id="gs-pnl">—</div></div>
+          <div class="kpi"><div class="k-label">Hedge Active</div><div class="k-val" id="gs-hedge">—</div></div>
+        </div>
+      </div>
+
+      <div class="card wide">
+        <div class="card-title"><span class="icon">🔲</span>Pending Trees</div>
+        <table>
+          <thead><tr><th>Tree</th><th>State</th><th>Base Price</th><th>Levels</th><th>Filled</th><th>Expiry</th></tr></thead>
+          <tbody id="tree-tbody"><tr><td colspan="6" style="text-align:center;color:var(--fg2);padding:12px">No pending trees</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="card wide">
+        <div class="card-title"><span class="icon">🔀</span>Hedge Manager</div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="k-label">Buy Hedge</div><div class="k-val" id="hm-buy">—</div></div>
+          <div class="kpi"><div class="k-label">Sell Hedge</div><div class="k-val" id="hm-sell">—</div></div>
+          <div class="kpi"><div class="k-label">Shadow Hedge</div><div class="k-val" id="hm-shadow">—</div></div>
+          <div class="kpi"><div class="k-label">Recovery Step</div><div class="k-val" id="hm-step">—</div></div>
+          <div class="kpi"><div class="k-label">Locked Loss</div><div class="k-val tneg" id="hm-loss">—</div></div>
+        </div>
+      </div>
+
+    </div><!-- /panel-grid -->
+
+    <!-- ─── SMC ─── -->
+    <div class="panel" id="panel-smc">
+
+      <div class="card wide">
+        <div class="card-title"><span class="icon">📦</span>Order Blocks</div>
+        <div class="kpi-grid" style="margin-bottom:10px">
+          <div class="kpi"><div class="k-label">Bull OBs</div><div class="k-val tpos" id="ob-bullcount">0</div></div>
+          <div class="kpi"><div class="k-label">Bear OBs</div><div class="k-val tneg" id="ob-bearcount">0</div></div>
+          <div class="kpi"><div class="k-label">In Bull OB Zone</div><div class="k-val" id="ob-inbull">—</div></div>
+          <div class="kpi"><div class="k-label">In Bear OB Zone</div><div class="k-val" id="ob-inbear">—</div></div>
+        </div>
+        <div id="ob-list"></div>
+      </div>
+
+      <div class="card wide">
+        <div class="card-title"><span class="icon">📊</span>Fair Value Gaps</div>
+        <div class="kpi-grid" style="margin-bottom:10px">
+          <div class="kpi"><div class="k-label">Bull FVGs</div><div class="k-val tpos" id="fvg-bullcount">0</div></div>
+          <div class="kpi"><div class="k-label">Bear FVGs</div><div class="k-val tneg" id="fvg-bearcount">0</div></div>
+          <div class="kpi"><div class="k-label">In Bull FVG</div><div class="k-val" id="fvg-inbull">—</div></div>
+          <div class="kpi"><div class="k-label">In Bear FVG</div><div class="k-val" id="fvg-inbear">—</div></div>
+        </div>
+        <div id="fvg-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">🔵</span>Break of Structure</div>
+        <div class="status-row"><span class="s-label">Recent Bull BOS</span><span class="s-val" id="bos-bull">—</span></div>
+        <div class="status-row"><span class="s-label">Recent Bear BOS</span><span class="s-val" id="bos-bear">—</span></div>
+        <div class="status-row"><span class="s-label">Last BOS Level</span><span class="s-val tval" id="bos-level">—</span></div>
+        <div class="status-row"><span class="s-label">Last BOS Time</span><span class="s-val" id="bos-time">—</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">🔴</span>Change of Character</div>
+        <div class="status-row"><span class="s-label">Recent Bull CHoCH</span><span class="s-val" id="choch-bull">—</span></div>
+        <div class="status-row"><span class="s-label">Recent Bear CHoCH</span><span class="s-val" id="choch-bear">—</span></div>
+        <div class="status-row"><span class="s-label">Last CHoCH Level</span><span class="s-val tval" id="choch-level">—</span></div>
+        <div class="status-row"><span class="s-label">Displacement</span><span class="s-val" id="choch-disp">—</span></div>
+        <div class="status-row"><span class="s-label">Time</span><span class="s-val" id="choch-time">—</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">💧</span>Liquidity Sweeps</div>
+        <div class="status-row"><span class="s-label">Sweep Detected</span><span class="s-val" id="sw-det">—</span></div>
+        <div class="status-row"><span class="s-label">Bull Sweep</span><span class="s-val tpos" id="sw-bull">—</span></div>
+        <div class="status-row"><span class="s-label">Bear Sweep</span><span class="s-val tneg" id="sw-bear">—</span></div>
+        <div class="status-row"><span class="s-label">Last Sweep Time</span><span class="s-val" id="sw-time">—</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">✅</span>SMC Confluence</div>
+        <div class="status-row"><span class="s-label">Multi-TF Aligned</span><span class="s-val" id="smc-mtf">—</span></div>
+        <div class="status-row"><span class="s-label">OB Req Met</span><span class="s-val" id="smc-obreq">—</span></div>
+        <div class="status-row"><span class="s-label">FVG Req Met</span><span class="s-val" id="smc-fvgreq">—</span></div>
+        <div class="divider"></div>
+        <div class="s-label" style="margin-bottom:4px">BUY Bonus</div>
+        <div class="conf-track"><div class="pbar green" id="smc-bullbar" style="width:0%"></div></div>
+        <div style="font-family:var(--font-mono);font-size:13px;color:var(--green);margin-bottom:8px" id="smc-bullval">+0.0</div>
+        <div class="s-label" style="margin-bottom:4px">SELL Bonus</div>
+        <div class="conf-track"><div class="pbar red" id="smc-bearbar" style="width:0%"></div></div>
+        <div style="font-family:var(--font-mono);font-size:13px;color:var(--red)" id="smc-bearval">+0.0</div>
+      </div>
+
+    </div><!-- /panel-smc -->
+
+    <!-- ─── AI/ML ─── -->
+    <div class="panel" id="panel-aiml">
+
+      <div class="card wide">
+        <div class="card-title"><span class="icon">🤖</span>Pure AI/ML Confluence Engine</div>
+        <div class="kpi-grid" style="margin-bottom:12px">
+          <div class="kpi"><div class="k-label">Mode</div><div class="k-val" id="ai-mode">—</div></div>
+          <div class="kpi"><div class="k-label">ML Weight</div><div class="k-val neu" id="ai-mlw">—</div></div>
+          <div class="kpi"><div class="k-label">SMC Weight</div><div class="k-val neu" id="ai-smcw">—</div></div>
+          <div class="kpi"><div class="k-label">Trend Weight</div><div class="k-val neu" id="ai-trendw">—</div></div>
+          <div class="kpi"><div class="k-label">Veto Threshold</div><div class="k-val warn" id="ai-veto">—</div></div>
+          <div class="kpi"><div class="k-label">Confirm Threshold</div><div class="k-val" id="ai-conf">—</div></div>
+        </div>
+        <div class="divider"></div>
+        <div style="margin-top:10px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:11px;color:var(--fg2)">Last Signal BUY Confidence</span>
+            <span style="font-family:var(--font-mono);font-size:12px;color:var(--green)" id="ai-buyconf-val">—</span>
+          </div>
+          <div class="conf-track">
+            <div class="pbar green" id="ai-buyconf-bar" style="width:0%"></div>
+            <div class="conf-threshold" id="ai-veto-mark"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:8px;margin-bottom:4px">
+            <span style="font-size:11px;color:var(--fg2)">Last Signal SELL Confidence</span>
+            <span style="font-family:var(--font-mono);font-size:12px;color:var(--red)" id="ai-sellconf-val">—</span>
+          </div>
+          <div class="conf-track">
+            <div class="pbar red" id="ai-sellconf-bar" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">🧠</span>ML Engine (System 2)</div>
+        <div class="status-row"><span class="s-label">ML Enabled</span><span class="s-val" id="ml-en">—</span></div>
+        <div class="status-row"><span class="s-label">ML Veto Active</span><span class="s-val" id="ml-veto">—</span></div>
+        <div class="status-row"><span class="s-label">ML Delay Active</span><span class="s-val" id="ml-delay">—</span></div>
+        <div class="status-row"><span class="s-label">Last BUY Score</span><span class="s-val tpos" id="ml-buy">—</span></div>
+        <div class="status-row"><span class="s-label">Last SELL Score</span><span class="s-val tneg" id="ml-sell">—</span></div>
+        <div class="status-row"><span class="s-label">Regime</span><span class="s-val" id="ml-regime">—</span></div>
+        <div class="status-row"><span class="s-label">ONNX Models</span><span class="s-val" id="ml-onnx">—</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">🔮</span>External AI (System 3)</div>
+        <div class="status-row"><span class="s-label">Provider</span><span class="s-val" id="ext-prov">—</span></div>
+        <div class="status-row"><span class="s-label">Enabled</span><span class="s-val" id="ext-en">—</span></div>
+        <div class="status-row"><span class="s-label">Score Weight</span><span class="s-val" id="ext-wt">—</span></div>
+        <div class="status-row"><span class="s-label">Calls Today</span><span class="s-val" id="ext-calls">0</span></div>
+        <div class="status-row"><span class="s-label">Budget Used</span><span class="s-val" id="ext-budget">—</span></div>
+        <div class="status-row"><span class="s-label">Last BUY Mod</span><span class="s-val tpos" id="ext-buy">—</span></div>
+        <div class="status-row"><span class="s-label">Last SELL Mod</span><span class="s-val tneg" id="ext-sell">—</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">📈</span>SMC + Trend Scores</div>
+        <div class="status-row"><span class="s-label">Last BUY SMC Bonus</span><span class="s-val tpos" id="sc-buysmc">—</span></div>
+        <div class="status-row"><span class="s-label">Last BUY Trend Score</span><span class="s-val tpos" id="sc-buytrend">—</span></div>
+        <div class="status-row"><span class="s-label">Last SELL SMC Bonus</span><span class="s-val tneg" id="sc-sellsmc">—</span></div>
+        <div class="status-row"><span class="s-label">Last SELL Trend Score</span><span class="s-val tneg" id="sc-selltrend">—</span></div>
+        <div class="status-row"><span class="s-label">ML Raw Prob</span><span class="s-val" id="sc-mlraw">—</span></div>
+        <div class="status-row"><span class="s-label">Adaptive Risk Scale</span><span class="s-val" id="sc-riskscale">—</span></div>
+        <div class="status-row"><span class="s-label">Consec Wins</span><span class="s-val tpos" id="sc-cwins">0</span></div>
+      </div>
+
+    </div><!-- /panel-aiml -->
+
+    <!-- ─── S/R LEVELS ─── -->
+    <div class="panel" id="panel-levels">
+      <div class="card full">
+        <div style="display:flex;align-items:center;margin-bottom:10px;gap:10px">
+          <div class="card-title" style="margin:0"><span class="icon">📍</span>S/R Level Registry</div>
+          <span class="badge blue" id="sr-count">0</span>
+          <span style="font-size:11px;color:var(--fg2)">active levels</span>
+          <div class="spacer"></div>
+          <button class="btn neutral" style="font-size:11px;padding:4px 12px"
+            onclick="sendWS({action:'REFRESH_LEVELS'});showToast('🔄 Refreshing levels…','green')">
+            🔄 Refresh Levels
+          </button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Dir</th><th>Price</th><th>Strength</th><th>Confidence</th>
+              <th>Touches</th><th>MTF</th><th>Status</th><th>Last Touch</th>
+            </tr>
+          </thead>
+          <tbody id="sr-tbody">
+            <tr><td colspan="8" style="text-align:center;color:var(--fg2);padding:16px">
+              Click Refresh Levels or wait for EA broadcast
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div><!-- /panel-levels -->
+
+    <!-- ─── LOG ─── -->
+    <div class="panel" id="panel-log">
+      <div class="card full" style="display:flex;flex-direction:column;flex:1;min-height:0">
+        <div style="display:flex;align-items:center;margin-bottom:8px;gap:8px">
+          <div class="card-title" style="margin:0"><span class="icon">📜</span>EA Log Terminal</div>
+          <div class="spacer"></div>
+          <button class="btn neutral" onclick="clearLog()">Clear</button>
+          <button class="btn neutral" id="log-autoscroll-btn" onclick="toggleLogAutoScroll()">Auto-scroll: ON</button>
+          <select id="log-filter" style="background:var(--bg2);border:1px solid var(--bd);color:var(--fg0);padding:4px 8px;border-radius:var(--radius);font-size:11px" onchange="applyLogFilter()">
+            <option value="">All levels</option>
+            <option value="CRITICAL">CRITICAL</option>
+            <option value="WARNING">WARNING</option>
+            <option value="INFO">INFO</option>
+          </select>
+        </div>
+        <div id="log-term"></div>
+      </div>
+    </div>
+
+    <!-- ─── CONTROLS ─── -->
+    <div class="panel" id="panel-controls">
+
+      <!-- Trading controls -->
+      <div class="card">
+        <div class="card-title"><span class="icon">🎛️</span>Trading Controls</div>
+        <div class="ctrl-grid">
+          <button class="btn danger"  onclick="sendWS({action:'CLOSE_ALL'});showResult('ctrl-result-trade',true,'✅ CLOSE_ALL sent')">🚨 Close All</button>
+          <button class="btn warn"    onclick="sendPauseCmd(true)">⏸ Pause Entries</button>
+          <button class="btn success" onclick="sendPauseCmd(false)">▶ Resume Entries</button>
+          <button class="btn success" onclick="sendWS({action:'RESUME_TRADING'});showResult('ctrl-result-trade',true,'✅ All gates cleared')">🔓 Resume Trading</button>
+          <button class="btn danger"  onclick="sendWS({action:'EMERGENCY_STOP'});showResult('ctrl-result-trade',true,'✅ Emergency Stop sent')">🔴 Emergency Stop</button>
+          <button class="btn neutral" onclick="sendWS({action:'SMC_PRINT_SUMMARY'});showResult('ctrl-result-trade',true,'✅ SMC Summary requested')">📐 SMC Summary</button>
+          <button class="btn neutral" onclick="sendWS({action:'REFRESH_LEVELS'});showResult('ctrl-result-trade',true,'✅ Refreshing levels…')">🔄 Refresh Levels</button>
+          <button class="btn primary" onclick="sendWS({action:'MANUAL_ANALYSIS'});showResult('ctrl-result-trade',true,'✅ Manual analysis triggered')">🧠 Manual Analysis</button>
+          <button class="btn neutral" onclick="sendWS({action:'DAILY_RESET'});showResult('ctrl-result-trade',true,'✅ Daily reset scheduled')">📅 Daily Reset</button>
+          <button class="btn neutral" onclick="sendWS({action:'GET_STATE'});showResult('ctrl-result-trade',true,'✅ Full state requested')">📥 Get Full State</button>
+        </div>
+        <div class="ctrl-result" id="ctrl-result-trade"></div>
+      </div>
+
+      <!-- Set Parameter -->
+      <div class="card">
+        <div class="card-title"><span class="icon">⚙️</span>Set EA Parameter</div>
+        <div class="ctrl-form">
+          <label>Parameter Name</label>
+          <input type="text" id="param-name" placeholder="e.g. LotSize, TakeProfit, MLSignalWeight"/>
+          <label>New Value</label>
+          <input type="text" id="param-value" placeholder="e.g. 0.10"/>
+          <button class="btn primary" onclick="sendSetParam()">Apply Parameter</button>
+        </div>
+        <div class="ctrl-result" id="ctrl-result-param"></div>
+      </div>
+
+      <!-- Semi-auto approval -->
+      <div class="card">
+        <div class="card-title"><span class="icon">⏳</span>Semi-Auto Approval</div>
+        <div class="ctrl-form">
+          <label>Suggestion ID</label>
+          <input type="text" id="sa-id" placeholder="SA-20260517-143000-EURUSD-BUY"/>
+          <div class="ctrl-grid" style="margin-top:4px">
+            <button class="btn success" onclick="sendSemiAuto(true)">✅ Approve</button>
+            <button class="btn danger"  onclick="sendSemiAuto(false)">❌ Reject</button>
+          </div>
+        </div>
+        <div class="ctrl-result" id="ctrl-result-sa"></div>
+      </div>
+
+      <!-- Connection info -->
+      <div class="card">
+        <div class="card-title"><span class="icon">🌐</span>Connection</div>
+        <div class="status-row"><span class="s-label">WebSocket URL</span><span class="s-val tblu" id="ci-url">—</span></div>
+        <div class="status-row"><span class="s-label">Status</span><span class="s-val" id="ci-status">—</span></div>
+        <div class="status-row"><span class="s-label">Reconnects</span><span class="s-val" id="ci-reconn">0</span></div>
+        <div class="status-row"><span class="s-label">Messages Rx</span><span class="s-val" id="ci-rx">0</span></div>
+        <div class="status-row"><span class="s-label">EA Heartbeat Age</span><span class="s-val" id="ci-hb">—</span></div>
+        <div style="margin-top:10px">
+          <button class="btn neutral" onclick="reconnectWS()">🔌 Reconnect</button>
+        </div>
+      </div>
+
+    </div><!-- /panel-controls -->
+
+  </div><!-- /content -->
+</div><!-- /app -->
+
+<!-- Toast notification -->
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  SK STOP BOT DASHBOARD — JavaScript runtime
+//  Single-page app: WebSocket client + state renderer
+// ═══════════════════════════════════════════════════════════
+
+// ── Config (NativeWS — no Python) ────────────────────────
+// EA runs its own WebSocket server via ws2_32.dll on NWS_ServerPort.
+// If opened via http://127.0.0.1:{port}/ (served by EA), connect back
+// to that host. If opened as file:// or from another origin, fall back
+// to the default port. Change NWS_DEFAULT_PORT to match EA input param.
+const NWS_DEFAULT_PORT = 8765;
+const WS_URL = (location.protocol === 'http:' && location.hostname === '127.0.0.1')
+  ? `ws://${location.host}`
+  : `ws://127.0.0.1:${NWS_DEFAULT_PORT}`;
+
+// ── Tab management ───────────────────────────────────────
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    const id = 'panel-' + tab.dataset.tab;
+    const panel = document.getElementById(id);
+    if(panel) panel.classList.add('active');
+  });
+});
+
+// ── State ────────────────────────────────────────────────
+let ws = null;
+let reconnectTimer = null;
+let reconnectCount = 0;
+let rxCount = 0;
+let logAutoScroll = true;
+let logFilterLevel = '';
+const logBuffer = [];
+
+// ── WebSocket ────────────────────────────────────────────
+function connectWS() {
+  if(ws) { try{ ws.close(); } catch(_){} }
+  ws = new WebSocket(WS_URL);
+  document.getElementById('ci-url').textContent = WS_URL;
+
+  ws.onopen = () => {
+    clearTimeout(reconnectTimer);
+    setConnStatus(true);
+    document.getElementById('ci-status').textContent = 'Open';
+    document.getElementById('ci-reconn').textContent = reconnectCount;
+    document.getElementById('ci-url').textContent = WS_URL;
+    showToast('✅ Connected to MT5 EA WebSocket (NativeWS)', 'green');
+    // Request full state dump immediately so all panels populate
+    setTimeout(() => ws && ws.readyState === WebSocket.OPEN &&
+      ws.send(JSON.stringify({action:'GET_STATE'})), 200);
+  };
+
+  ws.onmessage = (ev) => {
+    rxCount++;
+    document.getElementById('ci-rx').textContent = rxCount;
+    try {
+      const envelope = JSON.parse(ev.data);
+      handleMessage(envelope);
+    } catch(e) { console.warn('Non-JSON WS message', ev.data); }
+  };
+
+  ws.onclose = () => {
+    setConnStatus(false);
+    document.getElementById('ci-status').textContent = 'Closed';
+    reconnectCount++;
+    reconnectTimer = setTimeout(() => connectWS(), 3000);
+  };
+
+  ws.onerror = () => {
+    setConnStatus(false);
+    document.getElementById('ci-status').textContent = 'Error';
+  };
+}
+
+function reconnectWS() { reconnectCount++; connectWS(); }
+
+function setConnStatus(live) {
+  const dot = document.getElementById('conn-dot');
+  const lbl = document.getElementById('conn-label');
+  dot.classList.toggle('live', live);
+  lbl.textContent = live ? 'Connected' : 'Disconnected';
+}
+
+// ── Message router ───────────────────────────────────────
+function handleMessage(env) {
+  const t = env.type, d = env.data || {};
+  switch(t) {
+    case 'SNAPSHOT':    renderAll(d);          break;
+    case 'TICK':        renderTick(d);         break;
+    case 'POSITIONS':   renderPositions(d);    break;
+    case 'GRID_BUY':    renderGrid('buy', d);  break;
+    case 'GRID_SELL':   renderGrid('sell', d); break;
+    case 'SMC':         renderSMC(d);          break;
+    case 'AIML':        renderAIML(d);         break;
+    case 'SAFETY':      renderSafety(d);       break;
+    case 'HEDGE':       renderHedge(d);        break;
+    case 'DAILY':       renderDaily(d);        break;
+    case 'PARAMS':      renderParams(d);       break;
+    case 'PENDING_TREES': renderTrees(d);      break;
+    case 'SR_LEVELS':   renderSRLevels(d);    break;
+    case 'LOG':         appendLog(d);          break;
+    case 'CONNECTION':  setConnStatus(d.connected||false); break;
+    case 'TRADE_OPEN':
+      showToast(`✅ Trade opened | Ticket: ${d.ticket||'?'} | ${fmt(d.price)} | ${fmtM(d.lots,2)} lot`, 'green');
+      sendWS({action:'GET_STATE'}); break;
+    case 'TRADE_CLOSE':
+      showToast(`🔒 Trade closed | Ticket: ${d.ticket||'?'} | PnL: ${fmtM(d.pnl||0)}`, d.pnl>=0?'green':'red');
+      sendWS({action:'GET_STATE'}); break;
+    default: break;
+  }
+}
+
+// ── Full snapshot render ─────────────────────────────────
+function renderAll(s) {
+  setConnStatus(s.connected||false);
+  if(s.tick)          renderTick(s.tick);
+  if(s.positions)     renderPositions({positions:s.positions});
+  if(s.grid_buy)      renderGrid('buy', s.grid_buy);
+  if(s.grid_sell)     renderGrid('sell', s.grid_sell);
+  if(s.smc)           renderSMC(s.smc);
+  if(s.aiml)          renderAIML(s.aiml);
+  if(s.safety)        renderSafety(s.safety);
+  if(s.hedge)         renderHedge(s.hedge);
+  if(s.daily)         renderDaily(s.daily);
+  if(s.params)        renderParams(s.params);
+  if(s.pending_trees) renderTrees(s.pending_trees);
+  if(s.log_tail)      s.log_tail.forEach(appendLog);
+}
+
+// ── Helpers ──────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const fmt = (v, dec=5) => (v==null||v==='')?'—':parseFloat(v).toFixed(dec);
+const fmtM = (v, dec=2) => (v==null||v==='')?'—':parseFloat(v).toFixed(dec);
+const boolBadge = (v, trueText='YES', falseText='no', trueClass='green', falseClass='grey') =>
+  `<span class="badge ${v?trueClass:falseClass}">${v?trueText:falseText}</span>`;
+function setVal(id, v){ const el=$(id); if(el) el.textContent=(v==null||v==='')?'—':v; }
+function setHTML(id, v){ const el=$(id); if(el) el.innerHTML=v; }
+function setPnL(id, v) {
+  const el = $(id); if(!el) return;
+  const n = parseFloat(v)||0;
+  el.textContent = n>=0 ? '+'+fmtM(n) : fmtM(n);
+  el.className = el.className.replace(/\bpos\b|\bneg\b/g,'').trim();
+  el.classList.add(n>=0?'pos':'neg');
+}
+
+// ── Tick render ──────────────────────────────────────────
+function renderTick(d) {
+  const bid = d.bid||0, ask = d.ask||0;
+  const spread = (ask-bid)/(d.pipSize||0.0001);
+  setVal('hdr-bid', fmt(bid));
+  setVal('hdr-ask', fmt(ask));
+  setVal('hdr-spread', fmtM(spread,1)+' pip');
+  setVal('hdr-equity', '$'+fmtM(d.equity||0));
+  setPnL('hdr-pnl', d.floatingPnl||0);
+  setVal('hdr-pos', d.posCount||0);
+  setVal('lp-bid', fmt(bid));
+  setVal('lp-ask', fmt(ask));
+  setVal('lp-spr', fmtM(spread,1));
+  setVal('lp-atr', fmtM((d.atr||0)/(d.pipSize||0.0001),1));
+  setVal('lp-pip', d.pipSize||'—');
+  setVal('lp-tv',  fmtM(d.tickValue||0,5));
+  setVal('k-equity', '$'+fmtM(d.equity||0));
+  setVal('k-balance','$'+fmtM(d.balance||0));
+  setVal('k-margin', '$'+fmtM(d.freeMargin||0));
+  setVal('k-dd',     fmtM(d.drawdownPct||0,2)+'%');
+  setVal('k-poscount',d.posCount||0);
+  setPnL('k-floating', d.floatingPnl||0);
+  setVal('k-regime', d.regime||'—');
+  setVal('st-state',  d.state||'—');
+  setVal('st-magic',  d.magic||'—');
+  setVal('st-symbol', d.symbol||'—');
+  setVal('st-tf',     d.timeframe||'—');
+  setHTML('st-news',   boolBadge(d.newsBlock,  'BLOCKED','clear','red','green'));
+  setHTML('st-spread', boolBadge(d.spreadBlock,'BLOCKED','clear','red','green'));
+  setHTML('st-daily',  boolBadge(d.dailyLimitHit,'HIT','clear','red','green'));
+  setHTML('st-lspause',boolBadge(d.lossStreakPaused,'PAUSED','clear','red','green'));
+  setHTML('st-emerg',  boolBadge(d.emergencyMode,'ACTIVE','clear','red','green'));
+  $('ts').textContent = new Date().toLocaleTimeString();
+}
+
+// ── Positions render ─────────────────────────────────────
+function renderPositions(d) {
+  const pos = d.positions||[];
+  setVal('hdr-pos', pos.length);
+  setVal('pos-count', pos.length);
+  setVal('k-poscount', pos.length);
+  const tbody = $('pos-tbody');
+  if(!pos.length){
+    tbody.innerHTML='<tr><td colspan="11" style="text-align:center;color:var(--fg2);padding:20px">No open positions</td></tr>';
+    return;
+  }
+  tbody.innerHTML = pos.map((p,i)=>`<tr>
+    <td class="tval">${i+1}</td>
+    <td class="tval">${p.ticket||'—'}</td>
+    <td><span class="badge ${p.type==='BUY'?'green':'red'}">${p.type||'—'}</span></td>
+    <td class="tval">${fmtM(p.lots,2)}</td>
+    <td class="tval">${fmt(p.entry)}</td>
+    <td class="tval tblu">${fmt(p.currentPrice)}</td>
+    <td class="${(p.profit||0)>=0?'tpos':'tneg'}">${(p.profit>=0?'+':'')+fmtM(p.profit,2)}</td>
+    <td class="tval">${p.sl?fmt(p.sl):'—'}</td>
+    <td class="tval">${p.tp?fmt(p.tp):'—'}</td>
+    <td class="tval">${p.gridLevel||'—'}</td>
+    <td style="color:var(--fg2)">${p.openTime||'—'}</td>
+  </tr>`).join('');
+}
+
+// ── Grid render ──────────────────────────────────────────
+function renderGrid(dir, d) {
+  const p = dir==='buy'?'gb':'gs';
+  setVal(p+'-count', d.activeCount||0);
+  setVal(p+'-ep1',   fmt(d.entryPriceL1));
+  setVal(p+'-avg',   fmt(d.avgEntryPrice));
+  setVal(p+'-lots',  fmtM(d.totalLots,2));
+  setPnL(p+'-pnl',   d.floatingPnl||0);
+  setHTML(p+'-hedge', boolBadge(d.hedgeActive,'ACTIVE','off','red','grey'));
+}
+
+// ── Pending trees render ─────────────────────────────────
+function renderTrees(d) {
+  const trees = d.trees||[];
+  const tbody = $('tree-tbody');
+  if(!trees.length){
+    tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--fg2);padding:12px">No pending trees</td></tr>';
+    return;
+  }
+  tbody.innerHTML = trees.map(t=>`<tr>
+    <td><span class="badge blue">${t.name||'—'}</span></td>
+    <td><span class="badge ${t.state==='ACTIVE'?'green':'grey'}">${t.state||'—'}</span></td>
+    <td class="tval">${fmt(t.basePrice)}</td>
+    <td class="tval">${t.levelCount||0}</td>
+    <td class="tval">${t.filledCount||0}</td>
+    <td style="color:var(--fg2);font-size:11px">${t.expiry||'—'}</td>
+  </tr>`).join('');
+}
+
+// ── Hedge render ─────────────────────────────────────────
+function renderHedge(d) {
+  setHTML('hm-buy',    boolBadge(d.buyHedgeActive, 'ACTIVE','off','red','grey'));
+  setHTML('hm-sell',   boolBadge(d.sellHedgeActive,'ACTIVE','off','red','grey'));
+  setHTML('hm-shadow', boolBadge(d.shadowActive,   'ACTIVE','off','purp','grey'));
+  setVal('hm-step',  d.recoveryStep||'—');
+  setVal('hm-loss',  d.lockedLoss ? '-$'+fmtM(Math.abs(d.lockedLoss)) : '—');
+}
+
+// ── Safety render ────────────────────────────────────────
+function renderSafety(d) {
+  setHTML('sf-nl',     boolBadge(d.nlActive,  'ACTIVE','clear','red','green'));
+  setHTML('sf-fc',     boolBadge(d.fcActive,  'ACTIVE','clear','red','green'));
+  setHTML('sf-cb',     boolBadge(d.cbActive,  'ACTIVE','clear','red','green'));
+  setHTML('sf-sa',     boolBadge(d.semiAuto,  'PENDING','off','yell','grey'));
+  setVal('sf-cbtrips', d.cbTripsToday||0);
+}
+
+// ── SMC render ───────────────────────────────────────────
+function renderSMC(d) {
+  const ctx = d.context || d;
+
+  // OB
+  setVal('ob-bullcount', ctx.activeBullOBCount||0);
+  setVal('ob-bearcount', ctx.activeBearOBCount||0);
+  setHTML('ob-inbull', boolBadge(ctx.inBullOBZone,'IN ZONE','—','green','grey'));
+  setHTML('ob-inbear', boolBadge(ctx.inBearOBZone,'IN ZONE','—','red','grey'));
+
+  // OB list
+  const obs = d.orderBlocks||[];
+  $('ob-list').innerHTML = obs.slice(0,8).map(ob=>`
+    <div class="smc-row">
+      <span class="sr-dir ${ob.bullish?'bull':'bear'}">${ob.bullish?'BULL':'BEAR'}</span>
+      <span class="sr-zone">${fmt(ob.obLow)} – ${fmt(ob.obHigh)}</span>
+      <span class="sr-meta">Body: ${fmtM(ob.bodyPct,0)}%</span>
+      <span class="sr-tag">${ob.tested?'✓ Tested':''}</span>
+    </div>`).join('');
+
+  // FVG
+  setVal('fvg-bullcount', ctx.activeBullFVGCount||0);
+  setVal('fvg-bearcount', ctx.activeBearFVGCount||0);
+  setHTML('fvg-inbull', boolBadge(ctx.inBullFVG,'FILLING','—','green','grey'));
+  setHTML('fvg-inbear', boolBadge(ctx.inBearFVG,'FILLING','—','red','grey'));
+
+  const fvgs = d.fvgs||[];
+  $('fvg-list').innerHTML = fvgs.slice(0,6).map(f=>`
+    <div class="smc-row">
+      <span class="sr-dir ${f.bullish?'bull':'bear'}">${f.bullish?'BULL':'BEAR'}</span>
+      <span class="sr-zone">${fmt(f.gapLow)} – ${fmt(f.gapHigh)}</span>
+      <span class="sr-meta">${fmtM(f.gapPips,1)} pip</span>
+      <span class="sr-tag">${f.filling?'↓ Filling':''}</span>
+    </div>`).join('');
+
+  // BOS
+  setHTML('bos-bull',  boolBadge(ctx.recentBullBOS,'YES','—','green','grey'));
+  setHTML('bos-bear',  boolBadge(ctx.recentBearBOS,'YES','—','red','grey'));
+  setVal('bos-level',  fmt(ctx.lastBOSLevel));
+  setVal('bos-time',   ctx.lastBOSTime||'—');
+
+  // CHoCH
+  setHTML('choch-bull', boolBadge(ctx.recentBullCHoCH,'YES','—','green','grey'));
+  setHTML('choch-bear', boolBadge(ctx.recentBearCHoCH,'YES','—','red','grey'));
+  setVal('choch-level', fmt(ctx.lastCHoCHLevel));
+  setVal('choch-disp',  fmtM(ctx.lastCHoCHDisplacementPips,1)+' pip');
+  setVal('choch-time',  ctx.lastCHoCHTime||'—');
+
+  // Sweep
+  setHTML('sw-det',  boolBadge(ctx.sweepDetected,'YES','—','purp','grey'));
+  setHTML('sw-bull', boolBadge(ctx.bullSweep,'YES','—','green','grey'));
+  setHTML('sw-bear', boolBadge(ctx.bearSweep,'YES','—','red','grey'));
+  setVal('sw-time', ctx.lastSweepTime||'—');
+
+  // Confluence bonuses
+  const bullBonus = ctx.bullConfluenceBonus||0;
+  const bearBonus = ctx.bearConfluenceBonus||0;
+  const maxBonus = 100;
+  $('smc-bullbar').style.width = Math.min(100, bullBonus/maxBonus*100)+'%';
+  $('smc-bearbar').style.width = Math.min(100, bearBonus/maxBonus*100)+'%';
+  setVal('smc-bullval', '+'+fmtM(bullBonus,1));
+  setVal('smc-bearval', '+'+fmtM(bearBonus,1));
+  setHTML('smc-mtf',    boolBadge(ctx.multiTFAligned,'Aligned','Diverged','green','yell'));
+  setHTML('smc-obreq',  boolBadge(ctx.obRequirementMet,'Met','NOT MET','green','red'));
+  setHTML('smc-fvgreq', boolBadge(ctx.fvgRequirementMet,'Met','NOT MET','green','red'));
+}
+
+// ── AI/ML render ─────────────────────────────────────────
+function renderAIML(d) {
+  setHTML('ai-mode',   `<span class="badge ${d.pureAI?'purp':'grey'}">${d.pureAI?'PureAI/ML':'Legacy'}</span>`);
+  setVal('ai-mlw',     fmtM(d.mlWeight||0,2));
+  setVal('ai-smcw',    fmtM(d.smcWeight||0,2));
+  setVal('ai-trendw',  fmtM(d.trendWeight||0,2));
+  setVal('ai-veto',    fmtM(d.vetoThreshold||0,2));
+  setVal('ai-conf',    fmtM(d.confirmThreshold||0,2));
+
+  const buyC  = d.lastBuyConf||0;
+  const sellC = d.lastSellConf||0;
+  $('ai-buyconf-bar').style.width  = Math.min(100, buyC)+'%';
+  $('ai-sellconf-bar').style.width = Math.min(100, sellC)+'%';
+  setVal('ai-buyconf-val',  fmtM(buyC,1)+'%');
+  setVal('ai-sellconf-val', fmtM(sellC,1)+'%');
+
+  // ML Engine
+  setHTML('ml-en',    boolBadge(d.mlEnabled,   'ON','OFF','green','grey'));
+  setHTML('ml-veto',  boolBadge(d.mlVetoActive,'ACTIVE','—','red','grey'));
+  setHTML('ml-delay', boolBadge(d.mlDelayActive,'ACTIVE','—','yell','grey'));
+  setVal('ml-buy',    fmtM(d.mlBuyScore||0,3));
+  setVal('ml-sell',   fmtM(d.mlSellScore||0,3));
+  setVal('ml-regime', d.mlRegime||'—');
+  setVal('ml-onnx',   d.onnxModels||'—');
+
+  // External AI
+  setVal('ext-prov',   d.extProvider||'—');
+  setHTML('ext-en',    boolBadge(d.extEnabled,'ON','OFF','green','grey'));
+  setVal('ext-wt',     fmtM(d.extWeight||0,2));
+  setVal('ext-calls',  d.extCallsToday||0);
+  setVal('ext-budget', '$'+fmtM(d.extBudgetUsed||0,3));
+  setVal('ext-buy',    (d.extBuyMod>=0?'+':'')+fmtM(d.extBuyMod||0,2));
+  setVal('ext-sell',   (d.extSellMod>=0?'+':'')+fmtM(d.extSellMod||0,2));
+
+  // Scores
+  setVal('sc-buysmc',    '+'+fmtM(d.lastBuySMCBonus||0,1));
+  setVal('sc-buytrend',  fmtM(d.lastBuyTrendScore||0,0));
+  setVal('sc-sellsmc',   '+'+fmtM(d.lastSellSMCBonus||0,1));
+  setVal('sc-selltrend', fmtM(d.lastSellTrendScore||0,0));
+  setVal('sc-mlraw',     fmtM(d.mlRawProb||0,3));
+  setVal('sc-riskscale', fmtM(d.riskScale||1,2)+'×');
+  setVal('sc-cwins',     d.consecWins||0);
+}
+
+// ── Daily stats render ───────────────────────────────────
+function renderDaily(d) {
+  setVal('dy-trades', d.totalTrades||0);
+  setVal('dy-tp',     d.tpHits||0);
+  setVal('dy-sl',     d.slHits||0);
+  const wr = d.winRate!=null ? fmtM(d.winRate,1)+'%' : '—';
+  setVal('dy-wr',   wr);
+  setPnL('dy-pnl',  d.grossPnl||0);
+  setVal('dy-comm', '-$'+fmtM(Math.abs(d.commission||0),2));
+  setVal('dy-cw',   d.consecWins||0);
+  setVal('dy-cl',   d.consecLosses||0);
+  setPnL('k-dpnl',  d.grossPnl||0);
+}
+
+// ── Params render ────────────────────────────────────────
+function renderParams(d) {
+  // Params are used internally; surface key ones on the AI tab
+  if(d.MLSignalWeight   != null) setVal('ai-mlw',   fmtM(d.MLSignalWeight,2));
+  if(d.SMCSignalWeight  != null) setVal('ai-smcw',  fmtM(d.SMCSignalWeight,2));
+  if(d.TrendSignalWeight!= null) setVal('ai-trendw',fmtM(d.TrendSignalWeight,2));
+  if(d.MLVetoThreshold  != null) setVal('ai-veto',  fmtM(d.MLVetoThreshold,2));
+  if(d.MLConfirmThreshold!= null) setVal('ai-conf', fmtM(d.MLConfirmThreshold,2));
+}
+
+// ── S/R Level registry render ────────────────────────────
+function renderSRLevels(d) {
+  setVal('sr-count', d.count||0);
+  const levels = d.levels||[];
+  const tbody = $('sr-tbody');
+  if(!tbody) return;
+  if(!levels.length){
+    tbody.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--fg2);padding:16px">No active S/R levels — run Refresh Levels</td></tr>';
+    return;
+  }
+  // Sort by strength descending
+  const sorted = [...levels].sort((a,b)=>(b.strength||0)-(a.strength||0));
+  tbody.innerHTML = sorted.map(l => {
+    const isSup = l.dir === 'BUY';
+    const dirCls = isSup ? 'green' : 'red';
+    const dirLbl = isSup ? '▲ SUP' : '▼ RES';
+    const stColor = (l.strength||0) >= 70 ? 'tpos' : (l.strength||0) >= 50 ? 'tblu' : 'tneg';
+    const stBadge = l.status === 'LEVEL_ACTIVE' ? '<span class="badge green">ACTIVE</span>'
+                  : l.status === 'LEVEL_ARMED'  ? '<span class="badge blue">ARMED</span>'
+                  : l.status === 'LEVEL_WEAK'   ? '<span class="badge yell">WEAK</span>'
+                  : '<span class="badge grey">CAND</span>';
+    return `<tr>
+      <td><span class="badge ${dirCls}">${dirLbl}</span></td>
+      <td class="tval">${fmt(l.price)}</td>
+      <td class="${stColor}" style="font-family:var(--font-mono)">${l.strength||0}%</td>
+      <td class="tval">${fmtM(l.confidence,1)}%</td>
+      <td class="tval">${l.touches||0}</td>
+      <td class="tval">${l.mtf||0}</td>
+      <td>${stBadge}</td>
+      <td class="tval" style="color:var(--fg2);font-size:11px">${(l.lastTouch||'').substr(5)||'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Log terminal ─────────────────────────────────────────
+function appendLog(entry) {
+  logBuffer.push(entry);
+  if(logBuffer.length > 500) logBuffer.shift();
+  if(logFilterLevel && entry.level !== logFilterLevel) return;
+  const el = document.getElementById('log-term');
+  const div = document.createElement('div');
+  div.className = 'log-entry ' + (entry.level||'INFO');
+  const ts  = (entry.ts||'').substr(11,8) || new Date().toLocaleTimeString();
+  const lvl = (entry.level||'INFO').padEnd(8,' ');
+  div.innerHTML = `<span class="log-ts">${ts}</span><span class="log-lvl">${lvl}</span>${escHtml(entry.msg||'')}`;
+  el.appendChild(div);
+  // Prune display to 300 entries
+  while(el.children.length > 300) el.removeChild(el.firstChild);
+  if(logAutoScroll) el.scrollTop = el.scrollHeight;
+}
+
+function clearLog(){
+  document.getElementById('log-term').innerHTML='';
+  logBuffer.length=0;
+}
+function toggleLogAutoScroll(){
+  logAutoScroll = !logAutoScroll;
+  $('log-autoscroll-btn').textContent='Auto-scroll: '+(logAutoScroll?'ON':'OFF');
+}
+function applyLogFilter(){
+  logFilterLevel = $('log-filter').value;
+  const el = $('log-term');
+  el.innerHTML = '';
+  logBuffer.filter(e => !logFilterLevel || e.level===logFilterLevel)
+           .slice(-200).forEach(appendLog);
+}
+
+function escHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── Commands — ALL via WebSocket, zero Python REST ────────
+// The EA's NativeWS server receives these as JSON text frames.
+function sendWS(obj) {
+  if(!ws || ws.readyState !== WebSocket.OPEN) {
+    showToast('❌ Not connected to EA WebSocket', 'red'); return;
+  }
+  ws.send(JSON.stringify(obj));
+}
+
+// Generic action sender (used by Controls tab buttons)
+function sendCmd(action, resultId) {
+  const rid = resultId || 'ctrl-result-trade';
+  if(!ws || ws.readyState !== WebSocket.OPEN) {
+    showResult(rid, false, '❌ Not connected to EA'); return;
+  }
+  sendWS({action});
+  showResult(rid, true, `✅ ${action} sent to EA`);
+}
+
+function sendPauseCmd(pause) {
+  if(!ws || ws.readyState !== WebSocket.OPEN) {
+    showResult('ctrl-result-trade', false, '❌ Not connected to EA'); return;
+  }
+  sendWS({action:'PAUSE_ENTRIES', pause});
+  showResult('ctrl-result-trade', true, pause ? '⏸ Entries paused' : '▶ Entries resumed');
+}
+
+function sendSetParam() {
+  const name  = $('param-name').value.trim();
+  const value = $('param-value').value.trim();
+  if(!name){ showResult('ctrl-result-param', false, 'Parameter name required'); return; }
+  if(!ws || ws.readyState !== WebSocket.OPEN) {
+    showResult('ctrl-result-param', false, '❌ Not connected to EA'); return;
+  }
+  sendWS({action:'SET_PARAM', name, value});
+  showResult('ctrl-result-param', true, `✅ Sent: ${name} = ${value}`);
+}
+
+function sendSemiAuto(approve) {
+  const id = $('sa-id').value.trim();
+  if(!id){ showResult('ctrl-result-sa', false, 'Suggestion ID required'); return; }
+  if(!ws || ws.readyState !== WebSocket.OPEN) {
+    showResult('ctrl-result-sa', false, '❌ Not connected to EA'); return;
+  }
+  sendWS({action: approve ? 'SEMI_AUTO_APPROVE' : 'SEMI_AUTO_REJECT', suggestion_id: id});
+  showResult('ctrl-result-sa', true, approve ? '✅ Suggestion approved' : '✅ Suggestion rejected');
+}
+
+function showResult(id, ok, msg) {
+  const el = $(id);
+  if(!el) return;
+  el.className = 'ctrl-result ' + (ok?'ok':'err');
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(()=>{ el.style.display='none'; }, 4000);
+}
+
+// ── Toast notification ────────────────────────────────────
+let toastTimer = null;
+function showToast(msg, type='green') {
+  const el = $('toast');
+  el.textContent = msg;
+  el.style.borderColor = type==='red'?'var(--red)':type==='yell'?'var(--yellow)':'var(--green)';
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 3000);
+}
+
+// ── Heartbeat age updater ─────────────────────────────────
+setInterval(()=>{
+  const ts = $('ts');
+  if(ts && ts.textContent !== '—') {
+    const now = new Date();
+    ts.textContent = now.toLocaleTimeString();
+  }
+}, 1000);
+
+// ── Boot ─────────────────────────────────────────────────
+connectWS();
+</script>
+</body>
+</html>
